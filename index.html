@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WILDEARTH – Discover the Wild. Protect the Future.</title>
+<meta name="description" content="Explore extraordinary wildlife and protect the future of our planet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#0e1f17;--char:#161a18;--moss:#1d3326;--gold:#c9a24b;--cream:#ece6d6;--mute:#a9b0a6;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--char);color:var(--cream);font:300 1rem/1.7 var(--sans);overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#000;padding:.6rem 1rem;z-index:999}
+.skip:focus{left:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02}
+h2{font-size:clamp(2.4rem,6vw,5rem);letter-spacing:-.01em}
+.wrap{width:min(1200px,90%);margin:0 auto}
+section{padding:clamp(5rem,12vw,10rem) 0;position:relative}
+.kicker{color:var(--gold);font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;margin-bottom:1.2rem;display:block}
+.btn{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:1rem 2.2rem;border-radius:99px;letter-spacing:.14em;font-size:.82rem;text-transform:uppercase;transition:background .35s,color .35s;will-change:transform}
+.btn:hover,.btn:focus-visible{background:var(--gold);color:#111}
+
+/* embedded cinematic scenes: shown instantly behind each photo and kept if a photo fails */
+function scene(h,seed){var s=seed*977+13,r=function(){s=(s*9301+49297)%233280;return s/233280},m="";
+for(var L=0;L<4;L++){var y=520+L*95,d="M0,1000 L0,"+y;for(var x=0;x<=800;x+=80){d+=" L"+x+","+Math.round(y-r()*(150-L*25))}
+d+=" L800,1000Z";m+='<path d="'+d+'" fill="hsl('+(h+10)+','+(30-L*4)+'%,'+(22-L*5)+'%)" opacity="'+(.55+L*.15)+'"/>'}
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl('+h+',45%,8%)"/><stop offset=".5" stop-color="hsl('+(h+12)+',50%,24%)"/><stop offset=".72" stop-color="hsl('+(h+28)+',70%,52%)"/></linearGradient><radialGradient id="s"><stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#ffe9b000"/></radialGradient></defs><rect width="800" height="1000" fill="url(#g)"/><circle cx="'+(250+r()*300)+'" cy="560" r="170" fill="url(#s)"/>'+m+'</svg>';
+return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
+function paint(el,h,i){if(el){el.style.backgroundImage=scene(h,i);el.style.backgroundSize="cover";el.style.backgroundPosition="center"}}
+var hues=[38,28,45,34,210,200,88,22];
+paint($(".hero-bg"),38,1);paint($(".cons .bg"),120,7);paint($(".pimg"),38,3);
+$$(".card").forEach(function(c,i){paint(c,hues[i],i+1)});
+$$(".mask").forEach(function(c,i){paint(c,[45,120][i]||80,i+9)});
+$$(".gal button").forEach(function(c,i){paint(c,[38,125,45,34,150,88][i],i+20)});
+
+/* loader */
+#loader{position:fixed;inset:0;background:var(--forest);z-index:1000;display:grid;place-content:center;text-align:center;gap:1rem}
+#loader b{font:400 clamp(2rem,6vw,3.5rem)/1 var(--serif);letter-spacing:.3em;color:var(--gold)}
+#loader i{font-style:normal;font-size:.85rem;letter-spacing:.3em;color:var(--mute)}
+.bar{width:200px;height:1px;background:#ffffff22;margin:0 auto}.bar span{display:block;height:100%;width:0;background:var(--gold)}
+/* nav */
+header{position:fixed;inset:0 0 auto;z-index:100;padding:1.4rem 0;transition:background .4s,padding .4s}
+header.solid{background:#0e1f17ee;backdrop-filter:blur(10px);padding:.8rem 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font:600 1.5rem var(--serif);letter-spacing:.28em}.logo span{color:var(--gold)}
+nav ul{display:flex;gap:2.2rem;list-style:none}
+nav a{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;position:relative;padding:.3rem 0}
+nav a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .4s}
+nav a:hover::after,nav a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+.burger{display:none;width:44px;height:44px;position:relative;z-index:120}
+.burger i{position:absolute;left:10px;right:10px;height:1.5px;background:var(--cream);transition:.35s}
+.burger i:nth-child(1){top:16px}.burger i:nth-child(2){top:26px}
+.burger[aria-expanded=true] i:nth-child(1){top:21px;transform:rotate(45deg)}
+.burger[aria-expanded=true] i:nth-child(2){top:21px;transform:rotate(-45deg)}
+@media(max-width:860px){
+.burger{display:block}
+nav{position:fixed;inset:0;background:var(--forest);display:grid;place-content:center;clip-path:circle(0 at calc(100% - 40px) 40px);transition:clip-path .7s cubic-bezier(.7,0,.2,1);z-index:110}
+nav.open{clip-path:circle(150% at calc(100% - 40px) 40px)}
+nav ul{flex-direction:column;text-align:center;gap:1.6rem}
+nav a{font:400 2.4rem var(--serif);text-transform:none;letter-spacing:.04em}}
+/* hero */
+.hero{height:100vh;min-height:620px;padding:0;overflow:hidden;perspective:1200px;display:grid;align-items:end}
+.hero-bg{position:absolute;inset:-6%;background:var(--moss);will-change:transform}
+.hero-bg img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e1f1799 0%,#0e1f1733 35%,#161a18f2 100%),radial-gradient(ellipse at 20% 80%,#0e1f17cc,transparent 60%)}
+.hero-in{position:relative;z-index:2;padding-bottom:clamp(5rem,12vh,8rem)}
+.hero h1{font-size:clamp(3.4rem,11vw,10rem);letter-spacing:-.02em;text-transform:uppercase;margin-bottom:1.6rem}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.hero h1 .w span{display:inline-block}
+.hero p{max-width:34rem;color:#d8d6c8;font-size:1.1rem;margin-bottom:2.4rem}
+.scroll{position:absolute;right:5%;bottom:2.5rem;z-index:3;writing-mode:vertical-rl;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:.8rem}
+.scroll i{width:1px;height:60px;background:#ffffff33;position:relative;overflow:hidden}
+.scroll i::after{content:"";position:absolute;inset:0;background:var(--gold);animation:drip 2s infinite}
+@keyframes drip{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+/* discover */
+#discover{background:var(--forest)}
+.disc{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+.disc h2{margin-bottom:1.8rem}
+.disc p{color:var(--mute);max-width:34rem;margin-bottom:1.2rem}
+.mask{overflow:hidden;border-radius:4px;aspect-ratio:4/5;background:var(--moss);position:relative}
+.mask img{width:100%;height:118%;object-fit:cover;position:absolute;top:-9%}
+.disc .mask+.mask{margin-top:2rem}
+.stack{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.stack .mask:nth-child(2){transform:translateY(3rem)}
+@media(max-width:860px){.disc{grid-template-columns:1fr}}
+/* animals */
+.head{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap;margin-bottom:3.5rem}
+.head p{color:var(--mute);max-width:26rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.4rem;perspective:1000px}
+.card{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;text-align:left;background:linear-gradient(160deg,var(--moss),var(--forest));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .4s;display:block;width:100%}
+.card:hover{box-shadow:0 30px 60px -20px #000}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.12)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#0b1410f2)}
+.card .txt{position:absolute;left:0;right:0;bottom:0;padding:1.5rem;z-index:2;transform:translateZ(40px)}
+.tag{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.card h3{font-size:2.2rem;margin:.2rem 0 .3rem}
+.card p{font-size:.9rem;color:#cfcdbd;max-width:22rem}
+/* modal */
+.modal{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:1rem}
+.modal.on{display:grid}
+.modal .bd{position:absolute;inset:0;background:#050a07e6;backdrop-filter:blur(6px)}
+.panel{position:relative;width:min(1000px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:var(--forest);border:1px solid #c9a24b33;border-radius:8px}
+.panel .pimg{min-height:340px;background:var(--moss)}
+.panel .pimg img{width:100%;height:100%;object-fit:cover}
+.pbody{padding:clamp(1.5rem,4vw,3rem)}
+.pbody h3{font-size:clamp(2.4rem,5vw,3.6rem);margin:.3rem 0 1rem}
+.pbody p{color:var(--mute);margin-bottom:1.2rem}
+.pbody dt{color:var(--gold);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
+.pbody dd{margin-bottom:1rem}
+.pbody ul{padding-left:1.1rem;color:var(--mute)}
+.x{position:absolute;top:.8rem;right:.8rem;width:44px;height:44px;border-radius:50%;background:#0008;font-size:1.4rem;z-index:5}
+@media(max-width:760px){.panel{grid-template-columns:1fr}.panel .pimg{min-height:220px;max-height:260px}}
+/* gallery */
+#gallery{background:var(--forest)}
+.gal{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(150px,22vw,280px);gap:1rem}
+.gal button{position:relative;overflow:hidden;border-radius:4px;background:var(--moss)}
+.gal button:nth-child(1){grid-column:span 7;grid-row:span 2}
+.gal button:nth-child(2){grid-column:span 5}
+.gal button:nth-child(3){grid-column:span 5}
+.gal button:nth-child(4){grid-column:span 4}
+.gal button:nth-child(5){grid-column:span 4}
+.gal button:nth-child(6){grid-column:span 4}
+.gal img{width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.85);transition:transform 1s,filter .6s}
+.gal button:hover img,.gal button:focus-visible img{transform:scale(1.08);filter:none}
+.gal span{position:absolute;left:1rem;bottom:.8rem;font:italic 1.4rem var(--serif);opacity:0;transform:translateY(10px);transition:.5s;text-shadow:0 2px 12px #000}
+.gal button:hover span,.gal button:focus-visible span{opacity:1;transform:none}
+@media(max-width:700px){.gal{grid-template-columns:1fr 1fr}.gal button{grid-column:span 1!important;grid-row:span 1!important}.gal button:nth-child(1){grid-column:span 2!important}}
+.lb{position:fixed;inset:0;z-index:400;background:#030705f2;display:none;place-items:center}
+.lb.on{display:grid}
+.lb img{max-width:90vw;max-height:80vh;object-fit:contain;border-radius:4px;transition:opacity .3s}
+.lb figcaption{text-align:center;margin-top:1rem;font:italic 1.5rem var(--serif);color:var(--gold)}
+.lb .nv{position:absolute;top:50%;width:52px;height:52px;border:1px solid #fff4;border-radius:50%;font-size:1.3rem;transform:translateY(-50%)}
+.lb .prev{left:3%}.lb .next{right:3%}
+.lb .nv:hover{background:var(--gold);color:#000}
+/* conservation */
+.cons{min-height:100vh;display:grid;align-items:center;overflow:hidden;background:var(--forest)}
+.cons .bg{position:absolute;inset:-10% 0;background:var(--moss)}
+.cons .bg img{width:100%;height:100%;object-fit:cover;opacity:.45}
+.cons::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e1f17f5 20%,#0e1f1766)}
+.cons .wrap{position:relative;z-index:2}
+.cons h2{max-width:14ch;text-transform:uppercase;margin-bottom:1.6rem}
+.cons p{max-width:36rem;color:#d1d3c5;margin-bottom:2.4rem}
+.stats{display:flex;gap:clamp(1.5rem,5vw,4rem);flex-wrap:wrap;margin-bottom:3rem}
+.stats b{display:block;font:400 clamp(2.6rem,6vw,4.4rem)/1 var(--serif);color:var(--gold)}
+.stats span{font-size:.82rem;color:var(--mute);max-width:12rem;display:block}
+/* about */
+.about{text-align:center}
+.about p{max-width:42rem;margin:1.6rem auto 0;color:var(--mute);font-size:1.1rem}
+.about h2{max-width:16ch;margin:0 auto}
+/* footer */
+footer{background:var(--forest);padding:4rem 0 2rem;border-top:1px solid #c9a24b22}
+.ft{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;align-items:center}
+footer ul{display:flex;gap:1.6rem;list-style:none;flex-wrap:wrap}
+footer ul a{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+footer ul a:hover{color:var(--gold)}
+.soc{display:flex;gap:.7rem}
+.soc a{width:44px;height:44px;border:1px solid #ffffff2a;border-radius:50%;display:grid;place-items:center;transition:.3s}
+.soc a:hover{background:var(--gold);color:#000;border-color:var(--gold)}
+.soc svg{width:18px;height:18px;fill:currentColor}
+.fb{margin-top:3rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;color:var(--mute);font-size:.82rem}
+.top{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-size:1.2rem}
+.top:hover{background:var(--gold);color:#000}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 220px 40px #000a}
+.card img,.mask img,.gal img{background:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div id="loader" role="status" aria-live="polite"><b>WILDEARTH</b><div class="bar"><span></span></div><i id="pct">0%</i></div>
+
+<header id="top">
+<div class="wrap">
+<a href="#home" class="logo" aria-label="WILDEARTH home">WILD<span>EARTH</span></a>
+<button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+<nav id="menu" aria-label="Main">
+<ul>
+<li><a href="#home">Home</a></li><li><a href="#discover">Discover</a></li><li><a href="#wildlife">Wildlife</a></li>
+<li><a href="#gallery">Gallery</a></li><li><a href="#conservation">Conservation</a></li><li><a href="#about">About</a></li>
+</ul>
+</nav>
+</div>
+</header>
+
+<main id="main">
+<section class="hero" id="home" aria-label="Introduction">
+<div class="hero-bg"><img id="heroImg" alt="A lion resting in golden light" src="https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=2800&q=88" fetchpriority="high"></div>
+<div class="wrap hero-in">
+<h1 aria-label="The wild is calling."><span class="w"><span>The</span></span> <span class="w"><span>wild</span></span> <span class="w"><span>is</span></span> <span class="w"><span>calling.</span></span></h1>
+<p class="fade">Explore the extraordinary beauty of nature. Discover incredible wildlife and protect the future of our planet.</p>
+<a href="#wildlife" class="btn mag fade">Explore Wildlife</a>
+</div>
+<div class="scroll" aria-hidden="true">Scroll<i></i></div>
+</section>
+
+<section id="discover">
+<div class="wrap disc">
+<div>
+<span class="kicker">Discover</span>
+<h2 class="split">Seven continents. One living planet.</h2>
+<p>From the savannas of Africa to the taiga of the north, wild places hold the planet in balance. Every species is a thread in a pattern older than us.</p>
+<p>Slow down, look closely, and meet the animals that shape the land they walk, fly and swim through.</p>
+</div>
+<div class="stack">
+<div class="mask"><img class="px" loading="lazy" alt="Elephants crossing a plain at dusk" src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=1400&q=85"></div>
+<div class="mask"><img class="px" loading="lazy" alt="Misty forest at dawn" src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=85"></div>
+</div>
+</div>
+</section>
+
+<section id="wildlife">
+<div class="wrap">
+<div class="head"><div><span class="kicker">Wildlife</span><h2>Meet the wild.</h2></div><p>Choose an animal to read about its habitat and a few things you might not know.</p></div>
+<div class="grid" id="cards"></div>
+</div>
+</section>
+
+<section id="gallery">
+<div class="wrap">
+<div class="head"><div><span class="kicker">Gallery</span><h2>Moments in the wild.</h2></div><p>Open any frame to view it full screen. Use the arrow keys to move between photos.</p></div>
+<div class="gal" id="gal"></div>
+</div>
+</section>
+
+<section class="cons" id="conservation">
+<div class="bg"><img id="consImg" loading="lazy" alt="" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2600&q=85"></div>
+<div class="wrap">
+<span class="kicker">Conservation</span>
+<h2 class="split">Protect what makes our world beautiful.</h2>
+<p>Wildlife populations have fallen sharply in a single human lifetime. Habitat loss, poaching and a warming climate are the main causes. Protected land, community-led conservation and responsible travel are proven ways to turn this around.</p>
+<div class="stats">
+<div><b data-n="69">0</b><span>average % decline in monitored wildlife populations since 1970</span></div>
+<div><b data-n="1000000">0</b><span>species estimated to be at risk of extinction</span></div>
+<div><b data-n="30">0</b><span>% of land and sea targeted for protection by 2030</span></div>
+</div>
+<a class="btn mag" href="https://www.worldwildlife.org/" target="_blank" rel="noopener">Support conservation</a>
+</div>
+</section>
+
+<section class="about" id="about">
+<div class="wrap">
+<span class="kicker">About</span>
+<h2 class="split">Discover the wild. Protect the future.</h2>
+<p>WILDEARTH is a celebration of the animals and landscapes we share the planet with. We tell their stories with care, so that more people choose to protect them.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<div class="ft">
+<a href="#home" class="logo">WILD<span>EARTH</span></a>
+<ul>
+<li><a href="#home">Home</a></li><li><a href="#discover">Discover</a></li><li><a href="#wildlife">Wildlife</a></li>
+<li><a href="#gallery">Gallery</a></li><li><a href="#conservation">Conservation</a></li><li><a href="#about">About</a></li>
+</ul>
+<div class="soc">
+<a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zM17.3 5.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM7.5 2h9A5.5 5.5 0 0122 7.5v9a5.5 5.5 0 01-5.5 5.5h-9A5.5 5.5 0 012 16.5v-9A5.5 5.5 0 017.5 2zm0 1.8A3.7 3.7 0 003.8 7.5v9a3.7 3.7 0 003.7 3.7h9a3.7 3.7 0 003.7-3.7v-9a3.7 3.7 0 00-3.7-3.7z"/></svg></a>
+<a href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a>
+<a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 00-1.8-1.8C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.5 2.5 0 002.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 001.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 001.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg></a>
+</div>
+</div>
+<div class="fb"><span>© 2026 WILDEARTH. All rights reserved.</span><button class="top" aria-label="Back to top" id="toTop">↑</button></div>
+</div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+<div class="bd" data-close></div>
+<div class="panel">
+<button class="x" data-close aria-label="Close">×</button>
+<div class="pimg"><img id="mImg" alt=""></div>
+<div class="pbody">
+<span class="tag" id="mCat"></span><h3 id="mTitle"></h3><p id="mDesc"></p>
+<dl><dt>Habitat</dt><dd id="mHab"></dd></dl>
+<dl><dt>Did you know</dt><dd><ul id="mFacts"></ul></dd></dl>
+</div>
+</div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
+<button class="x" data-lclose aria-label="Close viewer">×</button>
+<button class="nv prev" aria-label="Previous image">‹</button>
+<figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+<button class="nv next" aria-label="Next image">›</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+"use strict";
+var U=function(id,w){return "https://images.unsplash.com/photo-"+id+"?auto=format&fit=crop&w="+(w||900)+"&q=70"};
+var animals=[
+{n:"Lion",c:"Big cat",id:"1546182990-dffeafbe841d",d:"The social king of the savanna.",h:"African grasslands and open woodland, with a small population in India's Gir Forest.",f:["Lions live in prides, the only social big cats.","A roar can be heard up to 8 km away.","Lionesses do most of the hunting."]},
+{n:"Tiger",c:"Big cat",id:"1561731216-c3a4d99437d5",d:"A solitary striped hunter of dense forest.",h:"Rainforests, mangroves and grasslands across Asia.",f:["No two tigers share the same stripe pattern.","Tigers are strong swimmers and often cool off in water.","The largest tiger subspecies is the Siberian tiger."]},
+{n:"Elephant",c:"Giant",id:"1557050543-4d5f4e07ef46",d:"The largest land animal and a gardener of the landscape.",h:"African savannas and forests, and the forests and grasslands of South and Southeast Asia.",f:["Elephants recognise themselves in mirrors.","Herds are led by an older female, the matriarch.","They spread seeds across huge distances."]},
+{n:"Leopard",c:"Big cat",id:"1456926631375-92c8ce872def",d:"A stealthy climber that hunts from the shadows.",h:"Forests, savannas and mountains across Africa and Asia.",f:["Leopards often haul prey up into trees.","Black leopards are called panthers; their spots are still visible.","They can run at about 58 km/h."]},
+{n:"Wolf",c:"Pack hunter",id:"1590420095996-f2a7b2da3e6e",d:"A loyal pack animal with a voice that carries.",h:"Forests, tundra and mountains across the northern hemisphere.",f:["A pack is usually a family: parents and their offspring.","Wolves howl to keep in contact over long distances.","Their return to Yellowstone reshaped rivers and forests."]},
+{n:"Eagle",c:"Bird of prey",id:"1611689342806-0863700ce1e4",d:"A sharp-eyed raptor ruling the open sky.",h:"Mountains, coasts and forests near lakes and rivers on every continent except Antarctica.",f:["Eagles see about four to five times sharper than humans.","Some build nests weighing over a tonne.","Many pairs stay together for life."]},
+{n:"Deer",c:"Grazer",id:"1484406566174-9da000fda645",d:"A graceful grazer of woodland and meadow.",h:"Temperate forests, meadows and mountain slopes.",f:["Antlers are shed and regrown every year.","Fawns are born with white spots for camouflage.","Deer are most active at dawn and dusk."]},
+{n:"Bear",c:"Omnivore",id:"1530595467537-0b5996c41f2d",d:"A powerful forager of forest and tundra.",h:"Forests, mountains and Arctic ice across the Americas, Europe and Asia.",f:["A bear's sense of smell is far stronger than a dog's.","Many bears hibernate through winter.","Bears are strong swimmers and climbers."]}
+];
+var photos=[["1546182990-dffeafbe841d","Golden hour pride"],["1441974231531-c6227db76b6e","Ancient forest"],["1557050543-4d5f4e07ef46","Giants of the plain"],["1456926631375-92c8ce872def","Shadow hunter"],["1448375240586-882707db888b","Morning mist"],["1484406566174-9da000fda645","Stillness"]];
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var touch=matchMedia("(hover: none)").matches;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* images: fall back to a forest gradient if a photo fails */
+function hideBroken(e){if(e.target.tagName==="IMG")e.target.style.visibility="hidden"}
+document.addEventListener("error",hideBroken,true);
+
+/* build cards */
+var cards=$("#cards");
+animals.forEach(function(a,i){
+var b=document.createElement("button");b.className="card";b.type="button";b.setAttribute("aria-label","Read about the "+a.n);
+b.innerHTML='<img loading="lazy" alt="" src="'+U(a.id,1100)+'"><div class="txt"><span class="tag">'+a.c+'</span><h3>'+a.n+'</h3><p>'+a.d+'</p></div>';
+b.addEventListener("click",function(){openModal(i,b)});
+cards.appendChild(b);
+if(!touch&&!reduce){
+b.addEventListener("mousemove",function(e){var r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform="rotateY("+(x*14)+"deg) rotateX("+(-y*14)+"deg) scale(1.02)"});
+b.addEventListener("mouseleave",function(){b.style.transform=""});
+}});
+
+/* modal */
+var modal=$("#modal"),lastFocus;
+function openModal(i,from){var a=animals[i];lastFocus=from;
+$("#mImg").src=U(a.id,1800);$("#mImg").alt=a.n;$("#mCat").textContent=a.c;$("#mTitle").textContent=a.n;$("#mDesc").textContent=a.d;$("#mHab").textContent=a.h;
+$("#mFacts").innerHTML=a.f.map(function(f){return "<li>"+f+"</li>"}).join("");
+modal.classList.add("on");document.body.style.overflow="hidden";
+if(window.gsap&&!reduce){gsap.fromTo(".panel",{y:50,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.6,ease:"power3.out"});gsap.fromTo(".bd",{opacity:0},{opacity:1,duration:.4})}
+$(".x",modal).focus()}
+function closeModal(){modal.classList.remove("on");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
+$$("[data-close]",modal).forEach(function(el){el.addEventListener("click",closeModal)});
+
+/* gallery + lightbox */
+var gal=$("#gal"),lb=$("#lb"),cur=0,lbFrom;
+photos.forEach(function(p,i){
+var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","View "+p[1]);
+b.innerHTML='<img loading="lazy" alt="'+p[1]+'" src="'+U(p[0],i?1400:2400)+'"><span>'+p[1]+'</span>';
+b.addEventListener("click",function(){lbFrom=b;showLb(i);lb.classList.add("on");document.body.style.overflow="hidden";$(".x",lb).focus()});
+gal.appendChild(b)});
+function showLb(i){cur=(i+photos.length)%photos.length;var im=$("#lbImg");im.style.opacity=0;
+setTimeout(function(){im.src=U(photos[cur][0],2800);im.alt=photos[cur][1];$("#lbCap").textContent=photos[cur][1];im.onload=function(){im.style.opacity=1}},reduce?0:200)}
+function closeLb(){lb.classList.remove("on");document.body.style.overflow="";if(lbFrom)lbFrom.focus()}
+$(".prev",lb).addEventListener("click",function(){showLb(cur-1)});
+$(".next",lb).addEventListener("click",function(){showLb(cur+1)});
+$("[data-lclose]",lb).addEventListener("click",closeLb);
+lb.addEventListener("click",function(e){if(e.target===lb)closeLb()});
+document.addEventListener("keydown",function(e){
+if(lb.classList.contains("on")){if(e.key==="Escape")closeLb();if(e.key==="ArrowLeft")showLb(cur-1);if(e.key==="ArrowRight")showLb(cur+1)}
+else if(modal.classList.contains("on")&&e.key==="Escape")closeModal()});
+var tx;lb.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+lb.addEventListener("touchend",function(e){var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)showLb(cur+(d<0?1:-1))});
+
+/* nav */
+var burger=$(".burger"),menu=$("#menu"),hdr=$("header");
+function toggleMenu(f){var o=typeof f==="boolean"?f:!menu.classList.contains("open");menu.classList.toggle("open",o);burger.setAttribute("aria-expanded",o);burger.setAttribute("aria-label",o?"Close menu":"Open menu");document.body.style.overflow=o?"hidden":""}
+burger.addEventListener("click",function(){toggleMenu()});
+$$("a",menu).forEach(function(a){a.addEventListener("click",function(){toggleMenu(false)})});
+addEventListener("scroll",function(){hdr.classList.toggle("solid",scrollY>60)},{passive:true});
+$("#toTop").addEventListener("click",function(){scrollTo({top:0,behavior:reduce?"auto":"smooth"})});
+
+/* animation */
+function intro(){
+if(!window.gsap){return}
+if(reduce){return}
+gsap.from(".hero h1 .w span",{yPercent:110,duration:1.2,ease:"power4.out",stagger:.12});
+gsap.from(".fade",{y:24,opacity:0,duration:1,delay:.7,stagger:.15,ease:"power3.out"});
+gsap.from(".logo,nav li",{y:-20,opacity:0,duration:.8,delay:.5,stagger:.06});
+gsap.fromTo("#heroImg",{scale:1.25},{scale:1.02,duration:6,ease:"power2.out"});
+}
+function scrollFx(){
+if(!window.gsap||!window.ScrollTrigger||reduce)return;
+gsap.registerPlugin(ScrollTrigger);
+$$(".px").forEach(function(im){gsap.to(im,{yPercent:-10,ease:"none",scrollTrigger:{trigger:im.parentNode,scrub:true}})});
+gsap.to("#consImg",{yPercent:12,ease:"none",scrollTrigger:{trigger:".cons",scrub:true}});
+$$(".mask").forEach(function(m){gsap.from(m,{clipPath:"inset(100% 0 0 0)",duration:1.4,ease:"power4.out",scrollTrigger:{trigger:m,start:"top 85%"}})});
+$$(".split").forEach(function(h){gsap.from(h,{y:50,opacity:0,duration:1.1,ease:"power3.out",scrollTrigger:{trigger:h,start:"top 88%"}})});
+gsap.from(".card",{y:60,opacity:0,duration:.9,stagger:.08,ease:"power3.out",scrollTrigger:{trigger:"#cards",start:"top 80%"}});
+gsap.from(".gal button",{scale:.92,opacity:0,duration:.9,stagger:.1,ease:"power3.out",scrollTrigger:{trigger:"#gal",start:"top 80%"}});
+}
+function counters(){
+$$("[data-n]").forEach(function(el){var n=+el.dataset.n;
+var set=function(v){el.textContent=Math.round(v).toLocaleString("en-US")};
+if(reduce||!window.gsap){set(n);return}
+var o={v:0};
+ScrollTrigger.create({trigger:el,start:"top 90%",once:true,onEnter:function(){gsap.to(o,{v:n,duration:2.2,ease:"power2.out",onUpdate:function(){set(o.v)}})}})})}
+function hero(){
+if(touch||reduce||!window.gsap)return;
+var bg=$(".hero-bg"),im=$("#heroImg"),h=$(".hero-in");
+$(".hero").addEventListener("mousemove",function(e){var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+gsap.to(bg,{rotationY:x*4,rotationX:-y*3,x:x*-24,y:y*-16,duration:1.2,ease:"power2.out"});
+gsap.to(h,{x:x*18,y:y*10,duration:1.2,ease:"power2.out"})})}
+function magnetic(){
+if(touch||reduce||!window.gsap)return;
+$$(".mag").forEach(function(b){
+b.addEventListener("mousemove",function(e){var r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.3,y:(e.clientY-r.top-r.height/2)*.4,duration:.4})});
+b.addEventListener("mouseleave",function(){gsap.to(b,{x:0,y:0,duration:.7,ease:"elastic.out(1,.4)"})})})}
+
+/* loader */
+function done(){
+var L=$("#loader");
+var fin=function(){L.style.display="none";intro();scrollFx();counters();hero();magnetic()};
+if(window.gsap&&!reduce)gsap.to(L,{yPercent:-100,duration:.9,ease:"power4.inOut",onComplete:fin});else fin();
+document.body.style.overflow=""}
+document.body.style.overflow="hidden";
+var p=0,bar=$(".bar span"),pct=$("#pct"),loaded=false;
+addEventListener("load",function(){loaded=true});
+var t=setInterval(function(){p+=loaded?12:Math.random()*5;if(p>=(loaded?100:90))p=loaded?100:90;
+bar.style.width=p+"%";pct.textContent=Math.floor(p)+"%";
+if(p>=100){clearInterval(t);setTimeout(done,250)}},60);
+setTimeout(function(){loaded=true},6000);
+})();
+</script>
+</body>
+</html>
